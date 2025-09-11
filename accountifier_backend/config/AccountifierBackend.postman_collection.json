@@ -1,0 +1,184 @@
+{
+  "info": {
+    "_postman_id": "c75d0d53-e0b2-4e63-8d40-674aeb2b139e",
+    "name": "Accountifier Backend (Local)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Requests for testing the accountifier-backend on localhost:5000"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            ""
+          ]
+        }
+      }
+    },
+    {
+      "name": "CP99 - Get All",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/cp99/all",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "cp99",
+            "all"
+          ]
+        }
+      }
+    },
+    {
+      "name": "CP99 - Add (sample)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Sample CP99\",\n  \"amount\": 12345,\n  \"date\": \"2025-08-21\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/cp99/add",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "cp99",
+            "add"
+          ]
+        }
+      }
+    },
+    {
+      "name": "CP100 - Get All",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/cp100/all",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "cp100",
+            "all"
+          ]
+        }
+      }
+    },
+    {
+      "name": "CP100 - Add (sample)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Sample CP100\",\n  \"amount\": 67890,\n  \"date\": \"2025-08-21\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/cp100/add",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "cp100",
+            "add"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Remittance - Get All",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/remittance/all",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "remittance",
+            "all"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Remittance - Add (sample)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"sender\": \"Ali\",\n  \"receiver\": \"Khan\",\n  \"amount\": 2500,\n  \"currency\": \"PKR\",\n  \"date\": \"2025-08-21\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/remittance/add",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "remittance",
+            "add"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Comparison - Get",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/comparison",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "comparison"
+          ]
+        }
+      }
+    }
+  ]
+}

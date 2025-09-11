@@ -1,0 +1,25 @@
+lib/ 📂
+├── main.dart
+├── routes.dart
+├── core/ 📂
+│   ├── constants.dart
+│   └── theme.dart
+├── data/ 📂
+│   ├── models/ 📂          # Your model files go here
+│   └── services/ 📂        # Your service/API files go here
+├── features/ 📂
+│   ├── splash/ 📂
+│   │   └── splash_screen.dart
+│   ├── dashboard/ 📂
+│   │   └── dashboard_screen.dart
+│   └── reconciliation/ 📂
+│       ├── cp99_screen.dart
+│       ├── cp100_screen.dart        # Note: remove extra dot ".." in your filename
+│       ├── remittance_screen.dart
+│       └── reconciliation_screen.dart
+│   └── comparison/ 📂
+│       └── comparison_screen.dart
+├── widgets/ 📂
+│   ├── box_widget.dart
+│   ├── custom_button.dart
+│   └── dynamic_table.dart

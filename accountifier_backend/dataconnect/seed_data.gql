@@ -1,0 +1,42 @@
+mutation SeedData @auth(level: USER) {
+  user_upsertMany(data: [
+    {
+      id: "550e8400-e29b-41d4-a716-446655440000",
+      createdAt: "2024-01-01T00:00:00Z",
+      displayName: "John Doe",
+      email: "john.doe@example.com",
+      role: "admin"
+    },
+    {
+      id: "661f9511-f3ac-52e5-b827-557766551111",
+      createdAt: "2024-01-02T00:00:00Z",
+      displayName: "Jane Smith",
+      email: "jane.smith@example.com",
+      role: "user"
+    }
+  ])
+  remittance_upsertMany(data: [
+    {
+      id: "7720a622-04bb-53f6-c938-668877662222",
+      submittedByUserId: "550e8400-e29b-41d4-a716-446655440000",
+      amount: 100.00,
+      createdAt: "2024-01-03T00:00:00Z",
+      periodEnd: "2024-01-31",
+      periodStart: "2024-01-01",
+      remittanceType: "monthly",
+      status: "submitted",
+      updatedAt: "2024-01-03T00:00:00Z"
+    },
+    {
+      id: "8831b733-15cc-6407-da49-779988773333",
+      submittedByUserId: "661f9511-f3ac-52e5-b827-557766551111",
+      amount: 200.00,
+      createdAt: "2024-01-04T00:00:00Z",
+      periodEnd: "2024-02-29",
+      periodStart: "2024-02-01",
+      remittanceType: "quarterly",
+      status: "approved",
+      updatedAt: "2024-01-04T00:00:00Z"
+    }
+  ])
+}

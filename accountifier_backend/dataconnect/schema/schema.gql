@@ -1,0 +1,56 @@
+type User @table {
+  displayName: String!
+  email: String!
+  createdAt: Timestamp!
+  role: String!
+  photoUrl: String
+  lastLoginAt: Timestamp
+}
+
+type Remittance @table {
+  remittanceType: String!
+  status: String!
+  amount: Float!
+  periodStart: Date!
+  periodEnd: Date!
+  createdAt: Timestamp!
+  updatedAt: Timestamp!
+  notes: String
+  submittedByUser: User
+}
+
+type CP99Remittance @table {
+  remittance: Remittance!
+  entityId: String!
+  filingDate: Date!
+  referenceNumber: String
+  comments: String
+}
+
+type CP100Remittance @table {
+  remittance: Remittance!
+  paymentMethod: String!
+  paymentDate: Date!
+  transactionId: String
+  bankReference: String
+}
+
+type Attachment @table {
+  remittance: Remittance!
+  fileName: String!
+  fileUrl: String!
+  fileType: String!
+  uploadedAt: Timestamp!
+  description: String
+}
+
+type AuditLog @table {
+  user: User
+  action: String!
+  entityType: String!
+  entityId: UUID!
+  timestamp: Timestamp!
+  oldValue: String
+  newValue: String
+  description: String
+}
