@@ -1119,6 +1119,29 @@ class AuthService {
     }
   }
 
+  /// Check if current user can edit entries
+  Future<bool> canEditEntries() async {
+    // Admins can always edit
+    if (_currentUser?.role == UserRole.admin) return true;
+    if (_currentUser == null) return false;
+
+    try {
+      // Check if user has 'entry_update' permission
+      final data = await _supabase
+          .from('screen_permissions')
+          .select()
+          .eq('user_id', _currentUser!.id)
+          .eq('screen_name', 'entry_update')
+          .maybeSingle();
+
+      if (data == null) return false;
+      return data['can_access'] == true;
+    } catch (e) {
+      debugPrint('Check edit entries permission error: $e');
+      return false;
+    }
+  }
+
   // =====================================================
   // Audit Logging
   // =====================================================

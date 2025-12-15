@@ -78,6 +78,7 @@ CREATE TABLE IF NOT EXISTS access_requests (
   email TEXT NOT NULL,
   name TEXT,
   reason TEXT,
+  dob DATE,
   status TEXT CHECK (status IN ('pending', 'approved', 'rejected')) DEFAULT 'pending',
   created_at TIMESTAMPTZ DEFAULT NOW(),
   processed_at TIMESTAMPTZ,

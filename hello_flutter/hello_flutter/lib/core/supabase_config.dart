@@ -4,10 +4,10 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 /// Update these values with your actual Supabase project credentials
 class SupabaseConfig {
   // Supabase project URL
-  static const String supabaseUrl = 'https://nrfulbczjmhzccudkpmi.supabase.co';
+  static const String supabaseUrl = 'https://zszentiyhlssxdvbbgpv.supabase.co';
   
   // Supabase anon key
-  static const String supabaseAnonKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5yZnVsYmN6am1oemNjdWRrcG1pIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjU2ODc3NzIsImV4cCI6MjA4MTI2Mzc3Mn0.o5cW5RWLprQyIjJcUOAHjW5DEQK8OUklleH2t8bDjso';
+  static const String supabaseAnonKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpzemVudGl5aGxzc3hkdmJiZ3B2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjU3NzcyMTIsImV4cCI6MjA4MTM1MzIxMn0.rRsl6Xh68mpdHpW-l3jBOZqjwt28trheY3BcHe2wUbg';
   
   /// Initialize Supabase
   static Future<void> initialize() async {

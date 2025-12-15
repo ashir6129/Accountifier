@@ -495,26 +495,29 @@ class ReconciliationService {
       }
 
       // Log the action
-      await _authService.logAudit(
-        action: 'view',
-        screen: 'reconciliation',
-        recordType: 'cp99_remittance_comparison',
-        newValues: {
-          'start_date': filter.startDate.toIso8601String(),
-          'end_date': filter.endDate.toIso8601String(),
-          'items_count': items.length,
-        },
-      );
+    await _authService.logAudit(
+      action: 'view',
+      screen: 'reconciliation',
+      recordType: 'cp99_remittance_comparison',
+      newValues: {
+        'start_date': filter.startDate.toIso8601String(),
+        'end_date': filter.endDate.toIso8601String(),
+        'items_count': items.length,
+      },
+    );
 
-      if (filter.showOnlyDiscrepancies) {
-        return items.where((i) => !i.isMatched).toList();
-      }
+    // Sort unmatched items first, then by date
+    items.sort((a, b) {
+      if (!a.isMatched && b.isMatched) return -1;
+      if (a.isMatched && !b.isMatched) return 1;
+      return (b.cp99Date ?? DateTime(1900)).compareTo(a.cp99Date ?? DateTime(1900));
+    });
 
-      return items;
-    } catch (e) {
-      debugPrint('Compare with remittances error: $e');
-      return [];
-    }
+    return items;
+  } catch (e) {
+    debugPrint('Compare with remittances error: $e');
+    return [];
+  }
   }
 
   /// Export reconciliation to Excel-compatible format
@@ -698,9 +701,15 @@ class ReconciliationService {
         return (a.bankCode ?? '').compareTo(b.bankCode ?? '');
       });
 
-      // Filter based on mode
+      // In balanceWise mode, sort to show unbalanced items first but still show all
       if (mode == ComparisonMode.balanceWise) {
-        return results.where((r) => !r.isBalanced).toList();
+        results.sort((a, b) {
+          // Show unbalanced items first
+          if (!a.isBalanced && b.isBalanced) return -1;
+          if (a.isBalanced && !b.isBalanced) return 1;
+          // Then by date
+          return b.date.compareTo(a.date);
+        });
       }
 
       return results;

@@ -8,6 +8,7 @@ import '../../services/cp99_service.dart';
 import '../../services/cp100_service.dart';
 import '../../services/remittance_service.dart';
 import '../../services/bank_service.dart';
+import '../../services/auth_service.dart';
 
 /// Entry type enum
 enum EntryType { cp99, cp100, remittance }
@@ -28,6 +29,7 @@ class _EntryViewerScreenState extends State<EntryViewerScreen> {
   final CP100Service _cp100Service = CP100Service();
   final RemittanceService _remittanceService = RemittanceService();
   final BankService _bankService = BankService();
+  final AuthService _authService = AuthService();
 
   // State
   EntryType _selectedType = EntryType.cp99;
@@ -261,16 +263,352 @@ class _EntryViewerScreenState extends State<EntryViewerScreen> {
     }
     
     if (includeMetadata) {
-      headers.addAll(['Entry By', 'Time']);
+      headers.addAll(['Created By', 'Time', 'Updated By']);
     }
     
     return headers;
   }
 
+  /// Show edit dialog for an entry
+  Future<void> _showEditDialog(dynamic entry, int index) async {
+    // Check if user can edit
+    final canEdit = await _authService.canEditEntries();
+    if (!canEdit) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('You do not have permission to edit entries'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+      return;
+    }
+
+    // Text controllers for all fields
+    final dataNoController = TextEditingController();
+    final scrollCountController = TextEditingController();
+    final amountController = TextEditingController();
+    final totalAmountController = TextEditingController();
+    final remarksController = TextEditingController();
+    
+    // Date fields
+    DateTime? dataDate;
+    DateTime? paymentDate;
+    DateTime? receivingDate;
+
+    // Initialize based on entry type
+    switch (_selectedType) {
+      case EntryType.cp99:
+        final e = entry as CP99Entry;
+        dataNoController.text = e.dataNo;
+        scrollCountController.text = e.scrollCount.toString();
+        amountController.text = e.amount.toString();
+        totalAmountController.text = (e.totalAmount ?? e.amount).toString();
+        remarksController.text = e.remarks ?? '';
+        dataDate = e.dataDate;
+        paymentDate = e.paymentDate;
+        receivingDate = e.receivingDate;
+        break;
+      case EntryType.cp100:
+        final e = entry as CP100Entry;
+        dataNoController.text = e.dataNo;
+        scrollCountController.text = e.scrollCount.toString();
+        amountController.text = e.amount.toString();
+        totalAmountController.text = (e.totalAmount ?? e.amount).toString();
+        remarksController.text = e.remarks ?? '';
+        dataDate = e.dataDate;
+        paymentDate = e.paymentDate;
+        receivingDate = e.receivingDate;
+        break;
+      case EntryType.remittance:
+        final e = entry as RemittanceEntry;
+        dataNoController.text = e.dataNo ?? '';
+        amountController.text = e.amount.toString();
+        remarksController.text = e.remarks ?? '';
+        paymentDate = e.remittanceDate;
+        break;
+    }
+
+    final dateFormat = DateFormat('dd/MM/yyyy');
+
+    final result = await showDialog<Map<String, dynamic>>(
+      context: context,
+      builder: (dialogContext) {
+        // Use StatefulBuilder for date state
+        DateTime? localDataDate = dataDate;
+        DateTime? localPaymentDate = paymentDate;
+        DateTime? localReceivingDate = receivingDate;
+        
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            return AlertDialog(
+              title: Text('Edit ${_getTitle().replaceAll(' Entries', '')} Entry'),
+              content: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    // Data No
+                    TextField(
+                      controller: dataNoController,
+                      decoration: const InputDecoration(
+                        labelText: 'Data No',
+                        isDense: true,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    
+                    // Data Date (CP99/CP100 only)
+                    if (_selectedType != EntryType.remittance)
+                      InkWell(
+                        onTap: () async {
+                          final picked = await showDatePicker(
+                            context: context,
+                            initialDate: localDataDate ?? DateTime.now(),
+                            firstDate: DateTime(2020),
+                            lastDate: DateTime(2030),
+                          );
+                          if (picked != null) {
+                            setDialogState(() => localDataDate = picked);
+                          }
+                        },
+                        child: InputDecorator(
+                          decoration: const InputDecoration(
+                            labelText: 'Data Date',
+                            isDense: true,
+                          ),
+                          child: Text(localDataDate != null ? dateFormat.format(localDataDate!) : 'Select'),
+                        ),
+                      ),
+                    if (_selectedType != EntryType.remittance) const SizedBox(height: 12),
+                    
+                    // Payment/Remittance Date
+                    InkWell(
+                      onTap: () async {
+                        final picked = await showDatePicker(
+                          context: context,
+                          initialDate: localPaymentDate ?? DateTime.now(),
+                          firstDate: DateTime(2020),
+                          lastDate: DateTime(2030),
+                        );
+                        if (picked != null) {
+                          setDialogState(() => localPaymentDate = picked);
+                        }
+                      },
+                      child: InputDecorator(
+                        decoration: InputDecoration(
+                          labelText: _selectedType == EntryType.remittance ? 'Remittance Date' : 'Payment Date',
+                          isDense: true,
+                        ),
+                        child: Text(localPaymentDate != null ? dateFormat.format(localPaymentDate!) : 'Select'),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    
+                    // Receiving Date (CP99/CP100 only)
+                    if (_selectedType != EntryType.remittance)
+                      InkWell(
+                        onTap: () async {
+                          final picked = await showDatePicker(
+                            context: context,
+                            initialDate: localReceivingDate ?? DateTime.now(),
+                            firstDate: DateTime(2020),
+                            lastDate: DateTime(2030),
+                          );
+                          if (picked != null) {
+                            setDialogState(() => localReceivingDate = picked);
+                          }
+                        },
+                        child: InputDecorator(
+                          decoration: const InputDecoration(
+                            labelText: 'Receiving Date',
+                            isDense: true,
+                          ),
+                          child: Text(localReceivingDate != null ? dateFormat.format(localReceivingDate!) : 'Not Set'),
+                        ),
+                      ),
+                    if (_selectedType != EntryType.remittance) const SizedBox(height: 12),
+                    
+                    // Scroll Count (CP99/CP100 only)
+                    if (_selectedType != EntryType.remittance)
+                      TextField(
+                        controller: scrollCountController,
+                        decoration: const InputDecoration(
+                          labelText: 'Scroll Count',
+                          isDense: true,
+                        ),
+                        keyboardType: TextInputType.number,
+                      ),
+                    if (_selectedType != EntryType.remittance) const SizedBox(height: 12),
+                    
+                    // Amount
+                    TextField(
+                      controller: amountController,
+                      decoration: const InputDecoration(
+                        labelText: 'Amount',
+                        prefixText: 'Rs. ',
+                        isDense: true,
+                      ),
+                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    ),
+                    const SizedBox(height: 12),
+                    
+                    // Total Amount (CP99/CP100 only)
+                    if (_selectedType != EntryType.remittance)
+                      TextField(
+                        controller: totalAmountController,
+                        decoration: const InputDecoration(
+                          labelText: 'Total Amount',
+                          prefixText: 'Rs. ',
+                          isDense: true,
+                        ),
+                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                      ),
+                    if (_selectedType != EntryType.remittance) const SizedBox(height: 12),
+                    
+                    // Remarks
+                    TextField(
+                      controller: remarksController,
+                      decoration: const InputDecoration(
+                        labelText: 'Remarks',
+                        isDense: true,
+                      ),
+                      maxLines: 2,
+                    ),
+                  ],
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(context, null),
+                  child: const Text('Cancel'),
+                ),
+                ElevatedButton(
+                  onPressed: () => Navigator.pop(context, {
+                    'dataNo': dataNoController.text,
+                    'dataDate': localDataDate,
+                    'paymentDate': localPaymentDate,
+                    'receivingDate': localReceivingDate,
+                    'scrollCount': int.tryParse(scrollCountController.text) ?? 0,
+                    'amount': double.tryParse(amountController.text) ?? 0,
+                    'totalAmount': double.tryParse(totalAmountController.text) ?? 0,
+                    'remarks': remarksController.text,
+                  }),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppTheme.primaryColor,
+                  ),
+                  child: const Text('Update'),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+
+    if (result != null && mounted) {
+      bool success = false;
+      switch (_selectedType) {
+        case EntryType.cp99:
+          final e = entry as CP99Entry;
+          final updated = CP99Entry(
+            id: e.id,
+            bankId: e.bankId,
+            userId: e.userId,
+            dataNo: result['dataNo'],
+            dataDate: result['dataDate'] ?? e.dataDate,
+            paymentDate: result['paymentDate'] ?? e.paymentDate,
+            receivingDate: result['receivingDate'],
+            scrollCount: result['scrollCount'],
+            amount: result['amount'],
+            totalAmount: result['totalAmount'],
+            remarks: result['remarks'],
+            createdAt: e.createdAt,
+            createdBy: e.createdBy,
+            isVerified: e.isVerified,
+            bankName: e.bankName,
+            bankCode: e.bankCode,
+          );
+          success = await _cp99Service.update(e.id!, updated);
+          break;
+        case EntryType.cp100:
+          final e = entry as CP100Entry;
+          final updated = CP100Entry(
+            id: e.id,
+            bankId: e.bankId,
+            userId: e.userId,
+            dataNo: result['dataNo'],
+            dataDate: result['dataDate'] ?? e.dataDate,
+            paymentDate: result['paymentDate'] ?? e.paymentDate,
+            receivingDate: result['receivingDate'],
+            scrollCount: result['scrollCount'],
+            amount: result['amount'],
+            totalAmount: result['totalAmount'],
+            remarks: result['remarks'],
+            createdAt: e.createdAt,
+            createdBy: e.createdBy,
+            isVerified: e.isVerified,
+            bankName: e.bankName,
+            bankCode: e.bankCode,
+          );
+          success = await _cp100Service.update(e.id!, updated);
+          break;
+        case EntryType.remittance:
+          final e = entry as RemittanceEntry;
+          final updated = RemittanceEntry(
+            id: e.id,
+            bankId: e.bankId,
+            userId: e.userId,
+            remittanceDate: result['paymentDate'] ?? e.remittanceDate,
+            dataNo: result['dataNo'],
+            amount: result['amount'],
+            remarks: result['remarks'],
+            createdAt: e.createdAt,
+            createdBy: e.createdBy,
+            isVerified: e.isVerified,
+            bankName: e.bankName,
+            bankCode: e.bankCode,
+          );
+          success = await _remittanceService.update(e.id!, updated);
+          break;
+      }
+
+      if (success) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Entry updated successfully'),
+            backgroundColor: Colors.green,
+          ),
+        );
+        _fetchEntries(); // Refresh
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Failed to update entry'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    }
+
+    dataNoController.dispose();
+    scrollCountController.dispose();
+    amountController.dispose();
+    totalAmountController.dispose();
+    remarksController.dispose();
+  }
+
   List<List<String>> _getTableRows({required bool includeMetadata}) {
     final dateFormat = DateFormat('dd/MM/yy');
+    // Use Pakistan timezone (UTC+5)
     final timeFormat = DateFormat('HH:mm');
     final currencyFormat = NumberFormat.currency(symbol: 'Rs. ', decimalDigits: 2);
+    
+    // Helper to convert to Pakistan timezone
+    String formatTimePK(DateTime dt) {
+      final pkTime = dt.toUtc().add(const Duration(hours: 5));
+      return timeFormat.format(pkTime);
+    }
     
     return _entries.map((entry) {
       List<String> row;
@@ -291,7 +629,8 @@ class _EntryViewerScreenState extends State<EntryViewerScreen> {
           if (includeMetadata) {
             row.addAll([
               e.createdByName ?? 'Unknown',
-              timeFormat.format(e.createdAt),
+              formatTimePK(e.createdAt),
+              e.updatedByName ?? '-',
             ]);
           }
           break;
@@ -310,7 +649,8 @@ class _EntryViewerScreenState extends State<EntryViewerScreen> {
           if (includeMetadata) {
             row.addAll([
               e.createdByName ?? 'Unknown',
-              timeFormat.format(e.createdAt),
+              formatTimePK(e.createdAt),
+              e.updatedByName ?? '-',
             ]);
           }
           break;
@@ -326,7 +666,8 @@ class _EntryViewerScreenState extends State<EntryViewerScreen> {
           if (includeMetadata) {
             row.addAll([
               e.createdByName ?? 'Unknown',
-              timeFormat.format(e.createdAt),
+              formatTimePK(e.createdAt),
+              e.updatedByName ?? '-',
             ]);
           }
           break;
@@ -374,9 +715,6 @@ class _EntryViewerScreenState extends State<EntryViewerScreen> {
   }
 
   Widget _buildFiltersSection(bool isSmallScreen) {
-    // For CP-99 and CP-100, force month-wise filter only
-    final bool isMonthOnlyType = _selectedType == EntryType.cp99 || _selectedType == EntryType.cp100;
-    
     return Container(
       padding: EdgeInsets.all(isSmallScreen ? 12 : 16),
       decoration: BoxDecoration(
@@ -416,10 +754,6 @@ class _EntryViewerScreenState extends State<EntryViewerScreen> {
                     setState(() {
                       _selectedType = selected.first;
                       _entries = [];
-                      // Force month filter for CP-99 and CP-100
-                      if (selected.first == EntryType.cp99 || selected.first == EntryType.cp100) {
-                        _filterByMonth = true;
-                      }
                     });
                   },
                   style: ButtonStyle(
@@ -433,11 +767,11 @@ class _EntryViewerScreenState extends State<EntryViewerScreen> {
           ),
           const SizedBox(height: 12),
           
-          // Date Filter - For CP-99/CP-100 only Month, for Remittance both Month and Day
+          // Date Filter - All types can filter by Month or Day
           Row(
             children: [
               Text(
-                isMonthOnlyType ? 'Select Month:' : 'Filter By:',
+                'Filter By:',
                 style: TextStyle(
                   fontWeight: FontWeight.w600,
                   fontSize: isSmallScreen ? 13 : 14,
@@ -445,31 +779,29 @@ class _EntryViewerScreenState extends State<EntryViewerScreen> {
                 ),
               ),
               const SizedBox(width: 12),
-              // Only show Month/Day choice chips for Remittance
-              if (!isMonthOnlyType) ...[
-                ChoiceChip(
-                  label: const Text('Month'),
-                  selected: _filterByMonth,
-                  onSelected: (selected) {
-                    if (selected) setState(() => _filterByMonth = true);
-                  },
-                ),
-                const SizedBox(width: 8),
-                ChoiceChip(
-                  label: const Text('Day'),
-                  selected: !_filterByMonth,
-                  onSelected: (selected) {
-                    if (selected) setState(() => _filterByMonth = false);
-                  },
-                ),
-                const SizedBox(width: 16),
-              ],
+              // Show Month/Day choice chips for all types
+              ChoiceChip(
+                label: const Text('Month'),
+                selected: _filterByMonth,
+                onSelected: (selected) {
+                  if (selected) setState(() => _filterByMonth = true);
+                },
+              ),
+              const SizedBox(width: 8),
+              ChoiceChip(
+                label: const Text('Day'),
+                selected: !_filterByMonth,
+                onSelected: (selected) {
+                  if (selected) setState(() => _filterByMonth = false);
+                },
+              ),
+              const SizedBox(width: 16),
               // Date Picker
               Expanded(
                 child: InkWell(
                   onTap: () async {
-                    // For CP-99/CP-100 or when month filter is selected
-                    if (isMonthOnlyType || _filterByMonth) {
+                    // Month or day picker based on filter selection
+                    if (_filterByMonth) {
                       // Month picker
                       final picked = await showDatePicker(
                         context: context,
@@ -504,7 +836,7 @@ class _EntryViewerScreenState extends State<EntryViewerScreen> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          (isMonthOnlyType || _filterByMonth)
+                          _filterByMonth
                               ? DateFormat('MMMM yyyy').format(_selectedDate)
                               : DateFormat('dd MMM yyyy').format(_selectedDate),
                           style: TextStyle(fontSize: isSmallScreen ? 12 : 14),
@@ -735,29 +1067,33 @@ class _EntryViewerScreenState extends State<EntryViewerScreen> {
                       itemCount: rows.length,
                       itemBuilder: (context, index) {
                         final row = rows[index];
-                        return Container(
-                          decoration: BoxDecoration(
-                            color: index % 2 == 0 ? Colors.white : Colors.grey[50],
-                            border: Border(bottom: BorderSide(color: Colors.grey[200]!)),
-                          ),
-                          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
-                          child: Row(
-                            children: row.asMap().entries.map((entry) {
-                              final isMetadata = entry.key >= row.length - 2;
-                              return Container(
-                                width: isMetadata ? 100 : 110,
-                                padding: const EdgeInsets.symmetric(horizontal: 6),
-                                child: Text(
-                                  entry.value,
-                                  style: TextStyle(
-                                    fontSize: 11,
-                                    color: isMetadata ? AppTheme.textSecondary : AppTheme.textPrimary,
-                                    fontStyle: isMetadata ? FontStyle.italic : FontStyle.normal,
+                        final entry = _entries[index];
+                        return InkWell(
+                          onTap: () => _showEditDialog(entry, index),
+                          child: Container(
+                            decoration: BoxDecoration(
+                              color: index % 2 == 0 ? Colors.white : Colors.grey[50],
+                              border: Border(bottom: BorderSide(color: Colors.grey[200]!)),
+                            ),
+                            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+                            child: Row(
+                              children: row.asMap().entries.map((cellEntry) {
+                                final isMetadata = cellEntry.key >= row.length - 3;
+                                return Container(
+                                  width: isMetadata ? 100 : 110,
+                                  padding: const EdgeInsets.symmetric(horizontal: 6),
+                                  child: Text(
+                                    cellEntry.value,
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      color: isMetadata ? AppTheme.textSecondary : AppTheme.textPrimary,
+                                      fontStyle: isMetadata ? FontStyle.italic : FontStyle.normal,
+                                    ),
+                                    overflow: TextOverflow.ellipsis,
                                   ),
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              );
-                            }).toList(),
+                                );
+                              }).toList(),
+                            ),
                           ),
                         );
                       },

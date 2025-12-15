@@ -28,6 +28,7 @@ class CP99Entry {
   final String? bankCode;
   final String? adminName;
   final String? createdByName;
+  final String? updatedByName;
   final String? verifiedByName;
 
   CP99Entry({
@@ -51,6 +52,7 @@ class CP99Entry {
     this.bankCode,
     this.adminName,
     this.createdByName,
+    this.updatedByName,
     this.verifiedByName,
   }) : createdAt = createdAt ?? DateTime.now();
 
@@ -80,6 +82,7 @@ class CP99Entry {
       bankCode: map['bank_code'] ?? map['banks']?['bank_code'],
       adminName: map['admin_name'],
       createdByName: map['created_by_name'] ?? map['created_by_user']?['display_name'],
+      updatedByName: map['updated_by_name'] ?? map['updated_by_user']?['display_name'],
       verifiedByName: map['verified_by_admin']?['display_name'],
     );
   }

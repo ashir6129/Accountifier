@@ -32,9 +32,11 @@ class _UserDetailsScreenState extends State<UserDetailsScreen> {
   final List<Map<String, String>> _manageableScreens = [
     {'id': 'cp99', 'name': 'CP-99 Form'},
     {'id': 'cp100', 'name': 'CP-100 Form'},
+    {'id': 'cp102', 'name': 'CP-102 Remittance Report'},
     {'id': 'remittance', 'name': 'Remittance Form'},
     {'id': 'comparison', 'name': 'Comparison Tool'},
     {'id': 'reconciliation', 'name': 'Reconciliation Dashboard'},
+    {'id': 'entry_update', 'name': 'Can Update Entries'},
   ];
 
   @override

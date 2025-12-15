@@ -25,6 +25,7 @@ class RemittanceEntry {
   final String? subdivisionCode;
   final String? adminName;
   final String? createdByName;
+  final String? updatedByName;
   final String? verifiedByName;
 
   RemittanceEntry({
@@ -45,6 +46,7 @@ class RemittanceEntry {
     this.subdivisionCode,
     this.adminName,
     this.createdByName,
+    this.updatedByName,
     this.verifiedByName,
   }) : createdAt = createdAt ?? DateTime.now();
 
@@ -69,6 +71,7 @@ class RemittanceEntry {
       subdivisionCode: map['banks']?['subdivision_code'],
       adminName: map['admin_name'],
       createdByName: map['created_by_name'] ?? map['created_by_user']?['display_name'],
+      updatedByName: map['updated_by_name'] ?? map['updated_by_user']?['display_name'],
       verifiedByName: map['verified_by_admin']?['display_name'],
     );
   }
