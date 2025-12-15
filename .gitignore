@@ -1,2 +1,3 @@
 accountifier_backend/config/serviceAccountKey.json
 accountifier_backend/config/serviceAccountKey.json
+*firebase*adminsdk*.json

@@ -1,8 +1,16 @@
 import 'package:flutter/material.dart';
 import 'core/theme.dart';
+import 'core/supabase_config.dart';
 import 'features/splash/splash_screen.dart';
 
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  
+  // Initialize Supabase
+  if (SupabaseConfig.isConfigured) {
+    await SupabaseConfig.initialize();
+  }
+  
   runApp(const MyApp());
 }
 
@@ -13,9 +21,9 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Accountifier',
-      theme: AppTheme.lightTheme, // uses your theme.dart
-      debugShowCheckedModeBanner: false, // hides debug banner
-      home: const SplashScreen(), // shows the splash screen
+      theme: AppTheme.lightTheme,
+      debugShowCheckedModeBanner: false,
+      home: const SplashScreen(),
     );
   }
 }
