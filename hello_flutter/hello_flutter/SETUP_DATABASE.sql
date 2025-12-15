@@ -13,21 +13,29 @@
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 
 -- ============================================================================
--- DROP EXISTING (if re-running)
+-- DROP EXISTING POLICIES (if re-running on existing database)
+-- These will silently fail on fresh database which is expected
 -- ============================================================================
-DROP POLICY IF EXISTS "Public read banks" ON banks;
-DROP POLICY IF EXISTS "Public read screen_permissions" ON screen_permissions;
-DROP POLICY IF EXISTS "Full access to admins" ON admins;
-DROP POLICY IF EXISTS "Full access to users" ON users;
-DROP POLICY IF EXISTS "Full access to access_requests" ON access_requests;
-DROP POLICY IF EXISTS "Full access to login_logs" ON login_logs;
-DROP POLICY IF EXISTS "Full access to user_auth_credentials" ON user_auth_credentials;
-DROP POLICY IF EXISTS "Full access to screen_permissions" ON screen_permissions;
-DROP POLICY IF EXISTS "Full access to cp99_entries" ON cp99_entries;
-DROP POLICY IF EXISTS "Full access to cp100_entries" ON cp100_entries;
-DROP POLICY IF EXISTS "Full access to remittance_entries" ON remittance_entries;
-DROP POLICY IF EXISTS "Full access to audit_log" ON audit_log;
-DROP POLICY IF EXISTS "Full access to banks" ON banks;
+DO $$ 
+BEGIN
+  -- Drop policies if tables exist
+  DROP POLICY IF EXISTS "Public read banks" ON banks;
+  DROP POLICY IF EXISTS "Public read screen_permissions" ON screen_permissions;
+  DROP POLICY IF EXISTS "Full access to admins" ON admins;
+  DROP POLICY IF EXISTS "Full access to users" ON users;
+  DROP POLICY IF EXISTS "Full access to access_requests" ON access_requests;
+  DROP POLICY IF EXISTS "Full access to login_logs" ON login_logs;
+  DROP POLICY IF EXISTS "Full access to user_auth_credentials" ON user_auth_credentials;
+  DROP POLICY IF EXISTS "Full access to screen_permissions" ON screen_permissions;
+  DROP POLICY IF EXISTS "Full access to cp99_entries" ON cp99_entries;
+  DROP POLICY IF EXISTS "Full access to cp100_entries" ON cp100_entries;
+  DROP POLICY IF EXISTS "Full access to remittance_entries" ON remittance_entries;
+  DROP POLICY IF EXISTS "Full access to audit_log" ON audit_log;
+  DROP POLICY IF EXISTS "Full access to banks" ON banks;
+EXCEPTION WHEN undefined_table THEN
+  -- Tables don't exist yet, that's fine for fresh database
+  NULL;
+END $$;
 
 -- ============================================================================
 -- TABLE: admins
